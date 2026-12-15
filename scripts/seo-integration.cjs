@@ -133,6 +133,46 @@ async function main() {
       assert.deepEqual((await response.json()).data, []);
     }
   });
+  const blogUid = 'api::blog.blog';
+  const documentId = blog.documentId;
+  const bySlug = `${origin}/api/blogs?filters[slug][$eq]=${blog.slug}`;
+  const byId = `${origin}/api/blogs/${documentId}`;
+  const author = 'Zoë D’Amico';
+  const read = async url => {
+    const response = await fetch(url);
+    assert.equal(response.status, 200);
+    return (await response.json()).data;
+  };
+  await check('Blog: firma facoltativa, visibile e modificabile nel CMS', async () => {
+    const config = await app.plugin('content-manager').service('content-types').findConfiguration(app.contentTypes[blogUid]);
+    assert.equal(config.metadatas.author_name.edit.visible, true);
+    assert.ok(config.layouts.edit.flat().some(field => field.name === 'author_name'));
+    assert.equal((await read(byId)).author_name, null);
+    await assert.rejects(app.documents(blogUid).update({ documentId, data: { author_name: 'a'.repeat(121) } }),
+      error => error.name === 'ValidationError');
+  });
+  await check('Blog: la firma in bozza resta privata su elenco e dettaglio', async () => {
+    const saved = await app.documents(blogUid).update({ documentId, data: { author_name: author } });
+    assert.equal(saved.author_name, author);
+    assert.equal((await read(byId)).author_name, null);
+    assert.equal((await read(`${bySlug}&status=draft`))[0].author_name, null);
+    assert.equal((await read(`${byId}?status=draft`)).author_name, null);
+    assert.deepEqual(await read(`${origin}/api/blogs?filters[slug][$eq]=${draft.slug}&status=draft`), []);
+    assert.equal((await fetch(`${origin}/api/blogs/${draft.documentId}?status=draft`)).status, 404);
+  });
+  await check('Blog: pubblicazione, selezione campi REST e rimozione della firma', async () => {
+    await app.documents(blogUid).publish({ documentId });
+    const published = await read(byId);
+    assert.equal(published.author_name, author);
+    assert.equal(published.title, blog.title);
+    assert.equal(published.slug, blog.slug);
+    assert.equal(published.meta_title, 'Titolo SEO diverso dall’H1 | Il COBRA');
+    const [listed] = await read(`${bySlug}&fields[0]=author_name&fields[1]=publishedAt&fields[2]=updatedAt`);
+    assert.equal(listed.author_name, author);
+    assert.ok(listed.publishedAt && listed.updatedAt);
+    await app.documents(blogUid).update({ documentId, status: 'published', data: { author_name: null } });
+    assert.equal((await read(byId)).author_name, null);
+  });
   await check('messaggi Contact e nuova raccolta SEO non diventano pubblici', async () => {
     assert.equal((await fetch(`${origin}/api/contacts`)).status, 403);
     assert.equal((await fetch(`${origin}/api/page-seos`)).status, 403);

@@ -15,6 +15,10 @@
       "type": "string",
       "required": true
     },
+    "author_name": {
+      "type": "string",
+      "maxLength": 120
+    },
     "thumbnail": {
       "type": "media",
       "multiple": false,

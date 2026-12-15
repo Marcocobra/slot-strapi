@@ -29,6 +29,7 @@ npx tsc --noEmit
 
 - [Come valutiamo single type](docs/come-valutiamo.md): fields, editorial workflow, API access and the frontend integration contract.
 - [Existing SEO integration](SEO-INTEGRAZIONE.md): metadata fields and the separate `page-seo` collection for existing page templates.
+- [Blog bylines](SEO-INTEGRAZIONE.md#firma-degli-articoli-del-blog): optional public author name, publication workflow and structured data.
 
 `Come valutiamo` is a dedicated single type, consistent with the existing static page models. It contains exactly the five agreed editorial fields. `SEO pagine generali` remains the separate collection for metadata overrides on existing templates.
 

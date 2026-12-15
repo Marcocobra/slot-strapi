@@ -426,6 +426,10 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
       'oneToMany',
       'api::welcome-bonus-card.welcome-bonus-card'
     >;
+    author_name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
