@@ -19,6 +19,11 @@
       "type": "string",
       "maxLength": 120
     },
+    "author": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::blog-author.blog-author"
+    },
     "thumbnail": {
       "type": "media",
       "multiple": false,

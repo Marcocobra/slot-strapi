@@ -410,6 +410,47 @@ export interface ApiBlogAndNewsPageBlogAndNewsPage
   };
 }
 
+export interface ApiBlogAuthorBlogAuthor extends Struct.CollectionTypeSchema {
+  collectionName: 'blog_authors';
+  info: {
+    description: 'Profili pubblici degli autori degli articoli';
+    displayName: 'Autori blog';
+    pluralName: 'blog-authors';
+    singularName: 'blog-author';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    bio: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 1000;
+      }>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    external_links: Schema.Attribute.Component<'author.profile-link', true>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::blog-author.blog-author'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    photo: Schema.Attribute.Media<'images'>;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
   collectionName: 'blogs';
   info: {
@@ -425,6 +466,10 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
     ads_cards: Schema.Attribute.Relation<
       'oneToMany',
       'api::welcome-bonus-card.welcome-bonus-card'
+    >;
+    author: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::blog-author.blog-author'
     >;
     author_name: Schema.Attribute.String &
       Schema.Attribute.SetMinMaxLength<{
@@ -2517,6 +2562,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::blog-and-news-page.blog-and-news-page': ApiBlogAndNewsPageBlogAndNewsPage;
+      'api::blog-author.blog-author': ApiBlogAuthorBlogAuthor;
       'api::blog.blog': ApiBlogBlog;
       'api::casino-page.casino-page': ApiCasinoPageCasinoPage;
       'api::casino.casino': ApiCasinoCasino;

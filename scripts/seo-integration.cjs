@@ -173,6 +173,7 @@ async function main() {
     await app.documents(blogUid).update({ documentId, status: 'published', data: { author_name: null } });
     assert.equal((await read(byId)).author_name, null);
   });
+  await require('./blog-author-checks.cjs')({ app, check, origin, byId, bySlug, blog, media, read });
   await check('messaggi Contact e nuova raccolta SEO non diventano pubblici', async () => {
     assert.equal((await fetch(`${origin}/api/contacts`)).status, 403);
     assert.equal((await fetch(`${origin}/api/page-seos`)).status, 403);

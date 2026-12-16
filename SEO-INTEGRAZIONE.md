@@ -33,11 +33,26 @@ La lettura dei campi non deve cambiare H1, corpo del contenuto, slug, immagini, 
 
 ## Firma degli articoli del blog
 
-Aggiornamento del 15 dicembre 2026. In **Content Manager → Blog** il campo facoltativo `author_name` contiene la firma pubblica della persona che ha scritto l’articolo, fino a 120 caratteri. Usare un nome confermato dalla redazione. Lasciare vuoto se manca una firma verificata. Gli articoli esistenti conservano i loro dati senza attribuzioni automatiche. Il salvataggio aggiorna la bozza. Pubblicare l’articolo per rendere visibile la firma.
+Aggiornamento del 16 dicembre 2026. In **Content Manager → Autori blog** creare una sola scheda per persona. Inserire `name` (massimo 120 caratteri), `slug` univoco e `bio` (massimo 1.000 caratteri). Aggiungere la foto autorizzata in `photo` e i profili verificati in `external_links`. Ogni link richiede un `url` HTTPS e può avere una `label`. Foto e link si possono completare in seguito. Pubblicare solo dati destinati al sito.
 
-Il frontend può leggere `author_name` da `GET /api/blogs` e `GET /api/blogs/{documentId}` senza `populate`. Le letture anonime usano la versione pubblicata. Quando la richiesta seleziona i campi, includere anche `author_name`, `publishedAt` e `updatedAt`. Trattare un valore assente, nullo o composto da spazi come firma mancante.
+Pubblicare il profilo, poi scegliere `author` in **Content Manager → Blog** su ogni articolo attribuito dalla redazione e pubblicare il post. Il salvataggio in bozza lascia invariata la versione pubblica. La pubblicazione delle successive modifiche al profilo aggiorna la relazione per tutti gli articoli collegati. Il ritiro del profilo rende nullo il collegamento pubblico. Se l’attribuzione va rimossa, controllare anche la firma testuale e la cache del sito.
 
-Mostrare la stessa firma nella pagina e in `Article.author` come `Person.name`, solo se disponibile. Non ricavare la firma da un account amministrativo. Usare il titolo dell’articolo per `headline` e verificare che le date rappresentino la prima pubblicazione e l’ultima modifica editoriale, soprattutto dopo una ripubblicazione. Il frontend è responsabile della generazione del JSON-LD.
+I post esistenti restano senza assegnazioni automatiche. La firma facoltativa `author_name` rimane indipendente e disponibile senza `populate`. Mostrare `author.name` se presente, altrimenti usare una firma testuale confermata e non vuota. Se manca una firma verificata, omettere la persona. Non usare l’account del CMS o l’immagine del post come dati dell’autore.
+
+### Letture REST
+
+```text
+GET /api/blogs/{documentId}?populate[author][populate][0]=photo&populate[author][populate][1]=external_links
+GET /api/blogs?filters[slug][$eq]={postSlug}&populate[author][populate][0]=photo&populate[author][populate][1]=external_links
+GET /api/blog-authors?filters[slug][$eq]={authorSlug}&populate=*
+GET /api/blog-authors/{documentId}?populate=*
+```
+
+In Strapi 5 il profilo è in `data.author` sul dettaglio e in `data[i].author` sull’elenco. Con `populate=*` sul post entrano i campi scalari del profilo. Per foto e link usare la query annidata, combinando gli altri campi necessari al post con chiavi esplicite, ad esempio `populate[thumbnail]=true`. Mantenere `author_name`, `publishedAt` e `updatedAt` quando si usa una selezione `fields`.
+
+Nel JSON-LD usare la stessa firma visibile in `Article.author` come `Person.name`. Usare lo slug per costruire `url` solo se la pagina autore è disponibile. Mappare `bio` su `description`, l’URL assoluto di `photo.url` su `image` e gli URL verificati di `external_links` su `sameAs`. Omettere le proprietà vuote. Invalidare anche le pagine degli articoli collegati quando cambia il profilo.
+
+L’API dei profili consente solo elenco e dettaglio pubblicati. Al primo avvio, per il solo ruolo Public, ogni lettura già concessa sul blog (`find`, `findOne`) abilita l’equivalente sui profili. Eventuali revoche successive rimangono valide. Per installazioni nuove senza blog pubblico, configurare le letture necessarie esplicitamente. I token con ambito personalizzato richiedono `api::blog-author.blog-author.find` per espandere la relazione. Nessun token o ruolo editoriale viene ampliato automaticamente dal codice.
 
 ## Test locali del backend
 
@@ -52,7 +67,7 @@ NODE_ENV=test STRAPI_TELEMETRY_DISABLED=true node scripts/seo-integration.cjs
 
 La configurazione `test` impone SQLite in `.tmp/seo-test/data.db`, upload locali e host `127.0.0.1:1340`. Lo script controlla la destinazione prima di caricare Strapi e crea solo fixture artificiali. Con `--serve` mantiene il backend disponibile per i test del frontend. Gli esiti vengono scritti nella cartella `verifica` due livelli sopra il repository.
 
-I dodici controlli verificano schema additivo, layout Content Manager, salva/pubblica, REST, firma facoltativa, esclusione delle bozze e permessi. Il confronto degli schemi usa la base originale esplicita anche dopo la creazione del commit.
+I controlli verificano schema additivo, layout Content Manager, salva/pubblica, REST, firma facoltativa, profili condivisi, esclusione delle bozze e permessi. Il confronto degli schemi usa la base originale esplicita anche dopo la creazione del commit.
 
 ## Condizioni per un rilascio successivo
 

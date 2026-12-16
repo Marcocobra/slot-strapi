@@ -1,5 +1,23 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface AuthorProfileLink extends Struct.ComponentSchema {
+  collectionName: 'components_author_profile_links';
+  info: {
+    displayName: 'Profilo esterno';
+  };
+  attributes: {
+    label: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    url: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 255;
+      }>;
+  };
+}
+
 export interface TextFieldPrimaryAdsCard extends Struct.ComponentSchema {
   collectionName: 'components_text_field_primary_ads_cards';
   info: {
@@ -145,6 +163,7 @@ export interface TextFieldVideoEmbed extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export module Public {
     export interface ComponentSchemas {
+      'author.profile-link': AuthorProfileLink;
       'text-field.primary-ads-card': TextFieldPrimaryAdsCard;
       'text-field.repeatable': TextFieldRepeatable;
       'text-field.sidebar-ads-cards': TextFieldSidebarAdsCards;
